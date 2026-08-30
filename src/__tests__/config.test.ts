@@ -8,18 +8,31 @@ describe("config", () => {
     vi.stubEnv("GOOGLE_PLAY_PACKAGE_NAME", "");
     vi.stubEnv("GOOGLE_PLAY_ALLOW_DESTRUCTIVE", "");
     vi.stubEnv("GOOGLE_PLAY_ALLOW_WRITES", "");
+    vi.stubEnv("GOOGLE_PLAY_DEVELOPER_ID", "");
+    vi.stubEnv("GOOGLE_PLAY_AUTH_MODE", "auto");
+    vi.stubEnv("GOOGLE_PLAY_PROFILE", "");
+    vi.stubEnv("GOOGLE_PLAY_READ_ONLY", "");
+    vi.stubEnv("GOOGLE_OAUTH_TOKEN_PATH", "/tmp/nonexistent-google-oauth.json");
   });
   afterEach(() => {
     vi.unstubAllEnvs();
     vi.restoreAllMocks();
   });
 
-  it("exits when no service account key is configured", async () => {
+  it("defaults to local OAuth when no service account is configured", async () => {
+    const { config } = await import("../config.js");
+    expect(config.authMode).toBe("oauth");
+    expect(config.oauthTokenPath).toBe("/tmp/nonexistent-google-oauth.json");
+  });
+
+  it("never enables writes for the readonly profile", async () => {
     vi.spyOn(console, "error").mockImplementation(() => {});
-    vi.spyOn(process, "exit").mockImplementation(() => {
-      throw new Error("exit:1");
-    });
-    await expect(import("../config.js")).rejects.toThrow("exit:1");
+    vi.stubEnv("GOOGLE_PLAY_PROFILE", "readonly");
+    vi.stubEnv("GOOGLE_PLAY_ALLOW_WRITES", "1");
+    vi.stubEnv("GOOGLE_PLAY_ALLOW_DESTRUCTIVE", "1");
+    const { config } = await import("../config.js");
+    expect(config.allowWrites).toBe(false);
+    expect(config.allowDestructive).toBe(false);
   });
 
   it("accepts an inline service account key", async () => {

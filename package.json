@@ -8,7 +8,10 @@
   },
   "files": [
     "dist",
-    "!dist/__tests__"
+    "!dist/__tests__",
+    ".mcp.json",
+    ".codex-plugin",
+    "docs"
   ],
   "scripts": {
     "build": "tsc -p tsconfig.build.json",
@@ -19,7 +22,8 @@
     "lint": "eslint src",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
-    "prepare": "npm run build"
+    "prepare": "npm run build",
+    "auth": "node dist/index.js auth"
   },
   "engines": {
     "node": ">=22"

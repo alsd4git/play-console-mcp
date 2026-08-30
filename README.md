@@ -34,6 +34,13 @@ users and per-app permissions of the developer account.
 > `reply_to_review`, the release tools or the listing updates, add `GOOGLE_PLAY_ALLOW_WRITES=true` to
 > your MCP config. `GOOGLE_PLAY_ALLOW_DESTRUCTIVE` on its own no longer registers anything.
 
+## Fork: local OAuth and Codex
+
+The fork also supports local Google OAuth and a read-only Codex profile. See
+[Codex and ChatGPT setup](docs/OPENAI.md) for authentication, installation, and
+the app allowlist. Upstream's write flags are off by default; the `readonly`
+profile cannot enable writes even when those flags are set.
+
 ## Install
 
 ```bash

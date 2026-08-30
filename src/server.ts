@@ -12,6 +12,7 @@ import { registerSubscriptionTools } from "./tools/subscriptions.js";
 import { registerProductTools } from "./tools/products.js";
 import { registerPurchaseTools } from "./tools/purchases.js";
 import { registerUserTools } from "./tools/users.js";
+import { applyToolPolicy, type ToolPolicyOptions } from "./tool-policy.js";
 
 export function createServer(
   client: GooglePlayClient,
@@ -20,8 +21,10 @@ export function createServer(
   allowWrites = false,
   allowDestructive = false,
   developerId?: string,
+  policy?: Omit<ToolPolicyOptions, "defaultPackageName">,
 ): McpServer {
   const server = new McpServer({ name: "play-console-mcp", version: "0.6.0" });
+  if (policy) applyToolPolicy(server, { ...policy, defaultPackageName: packageName });
   registerReviewTools(server, client, packageName, allowWrites);
   registerReleaseTools(server, client, packageName, allowWrites);
   registerListingTools(server, client, packageName, allowWrites, allowDestructive);

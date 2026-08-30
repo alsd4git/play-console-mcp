@@ -3,6 +3,7 @@ import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { InMemoryTransport } from "@modelcontextprotocol/sdk/inMemory.js";
 import { GooglePlayClient, REPORTING_BASE_URL } from "../play/client.js";
 import { createServer } from "../server.js";
+import type { ToolPolicyOptions } from "../tool-policy.js";
 
 const READ_TOOLS = [
   "list_reviews",
@@ -120,13 +121,19 @@ const UNTRUSTED_TOOLS = [
   "search_error_reports",
 ];
 
-async function listTools(allowWrites?: boolean, allowDestructive?: boolean) {
+async function listTools(
+  allowWrites?: boolean,
+  allowDestructive?: boolean,
+  policy?: Omit<ToolPolicyOptions, "defaultPackageName">,
+) {
   const server = createServer(
     new GooglePlayClient(async () => "tok"),
     new GooglePlayClient(async () => "tok", REPORTING_BASE_URL),
     "com.acme.app",
     allowWrites,
     allowDestructive,
+    "123",
+    policy,
   );
   const [clientTransport, serverTransport] = InMemoryTransport.createLinkedPair();
   const client = new Client({ name: "test", version: "0.0.0" });
@@ -147,6 +154,25 @@ describe("server", () => {
 
   it("stays read-only when only destructive tools are allowed", async () => {
     expect(names(await listTools(false, true))).toEqual([...READ_TOOLS].sort());
+  });
+
+  it("filters new upstream tools in the readonly profile and preserves read annotations", async () => {
+    const tools = await listTools(true, true, { profile: "readonly" });
+    expect(names(tools)).toContain("list_reviews");
+    expect(names(tools)).not.toContain("list_users");
+    expect(names(tools)).not.toContain("list_subscriptions");
+    expect(tools.every((tool) => tool.annotations?.readOnlyHint === true)).toBe(true);
+  });
+
+  it("filters account tools when the full profile is restricted to packages", async () => {
+    const tools = await listTools(true, true, {
+      profile: "full",
+      allowedPackages: new Set(["com.acme.app"]),
+    });
+    expect(names(tools)).toContain("list_reviews");
+    for (const name of ["list_apps", "list_users", "create_user", "create_grant"]) {
+      expect(names(tools)).not.toContain(name);
+    }
   });
 
   it("adds the write tools when writes are allowed", async () => {
