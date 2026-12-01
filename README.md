@@ -41,6 +41,16 @@ The fork also supports local Google OAuth and a read-only Codex profile. See
 the app allowlist. Upstream's write flags are off by default; the `readonly`
 profile cannot enable writes even when those flags are set.
 
+The fork launcher uses a verified development snapshot, not an upstream npm
+release or a stable fork tag:
+
+```bash
+npx -y github:alsd4git/play-console-mcp#212269651ec14caff65ee6e0ac7360e8b0e16675 --help
+```
+
+See the [fork release checklist](docs/RELEASING.md) for what remains before
+switching to a stable fork tag.
+
 ## Install
 
 ```bash
