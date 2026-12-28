@@ -2,6 +2,17 @@
 
 This fork keeps the original `stdio` MCP interface. Claude, Codex, the OpenAI plugin package, and Secure MCP Tunnel can therefore all launch the same process.
 
+## Launcher requirements
+
+Use Node 22 or later. The pinned command was verified with npm 11.21.3 and
+12.2.3. Keep `--allow-git=root` before the GitHub reference to permit only
+direct Git dependencies for this invocation. Leave the global npm policy unchanged.
+
+If npm 10 reports `GitFetcher requires an Arborist constructor`, use a current
+npm 11 or 12, or build locally. From a checkout of the pinned commit, run
+`npm ci` and `npm run build`, then use `node /absolute/path/to/dist/index.js`
+in place of the complete npx command. Keep the same profile and auth arguments.
+
 ## 1. Authorize your Google account
 
 Create an OAuth client in Google Cloud:
@@ -14,7 +25,7 @@ Create an OAuth client in Google Cloud:
 Then run:
 
 ```bash
-npx -y github:alsd4git/play-console-mcp#212269651ec14caff65ee6e0ac7360e8b0e16675 \
+npx -y --allow-git=root github:alsd4git/play-console-mcp#8d3319c39215bbef9a9bafc6d700ca59b061df26 \
   auth login --client /absolute/path/to/client_secret.json
 ```
 
@@ -28,9 +39,9 @@ It does not request Gmail, Drive, Calendar, profile, or general Google-account a
 Useful commands:
 
 ```bash
-npx -y github:alsd4git/play-console-mcp#212269651ec14caff65ee6e0ac7360e8b0e16675 auth status
-npx -y github:alsd4git/play-console-mcp#212269651ec14caff65ee6e0ac7360e8b0e16675 auth path
-npx -y github:alsd4git/play-console-mcp#212269651ec14caff65ee6e0ac7360e8b0e16675 auth logout
+npx -y --allow-git=root github:alsd4git/play-console-mcp#8d3319c39215bbef9a9bafc6d700ca59b061df26 auth status
+npx -y --allow-git=root github:alsd4git/play-console-mcp#8d3319c39215bbef9a9bafc6d700ca59b061df26 auth path
+npx -y --allow-git=root github:alsd4git/play-console-mcp#8d3319c39215bbef9a9bafc6d700ca59b061df26 auth logout
 ```
 
 For a machine without a usable browser, add `--no-browser` and open the printed URL on the same machine/session. A service account remains the simpler choice for a fully headless server.
@@ -44,7 +55,7 @@ A manual Codex configuration is equivalent:
 ```toml
 [mcp_servers.play_console]
 command = "npx"
-args = ["-y", "github:alsd4git/play-console-mcp#212269651ec14caff65ee6e0ac7360e8b0e16675"]
+args = ["-y", "--allow-git=root", "github:alsd4git/play-console-mcp#8d3319c39215bbef9a9bafc6d700ca59b061df26"]
 env = { GOOGLE_PLAY_PROFILE = "readonly" }
 ```
 
@@ -57,7 +68,11 @@ Secure MCP Tunnel can launch a local `stdio` server, so this project does not ne
 ```json
 {
   "command": "npx",
-  "args": ["-y", "github:alsd4git/play-console-mcp#212269651ec14caff65ee6e0ac7360e8b0e16675"],
+  "args": [
+    "-y",
+    "--allow-git=root",
+    "github:alsd4git/play-console-mcp#8d3319c39215bbef9a9bafc6d700ca59b061df26"
+  ],
   "env": {
     "GOOGLE_PLAY_PROFILE": "readonly"
   }
@@ -73,7 +88,7 @@ Do not add a fabricated `.app.json` to this repository. OpenAI assigns the app I
 The plugin defaults to read-only. To expose the upstream write tools, run the server with:
 
 ```bash
-GOOGLE_PLAY_PROFILE=full npx -y github:alsd4git/play-console-mcp#212269651ec14caff65ee6e0ac7360e8b0e16675
+GOOGLE_PLAY_PROFILE=full GOOGLE_PLAY_ALLOW_WRITES=true npx -y --allow-git=root github:alsd4git/play-console-mcp#8d3319c39215bbef9a9bafc6d700ca59b061df26
 ```
 
 The more dangerous delete, image-upload, and recovery-write tools additionally require:

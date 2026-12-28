@@ -4,7 +4,11 @@
       "title": "Google Play Console",
       "description": "Inspect Play Store reviews, listings, releases and Android vitals. The packaged profile is read-only by default.",
       "command": "npx",
-      "args": ["-y", "github:alsd4git/play-console-mcp#212269651ec14caff65ee6e0ac7360e8b0e16675"],
+      "args": [
+        "-y",
+        "--allow-git=root",
+        "github:alsd4git/play-console-mcp#8d3319c39215bbef9a9bafc6d700ca59b061df26"
+      ],
       "env": {
         "GOOGLE_PLAY_PROFILE": "readonly"
       }

@@ -40,11 +40,13 @@ The fork also supports local Google OAuth and a read-only Codex profile. See
 the app allowlist. Upstream's write flags are off by default; the `readonly`
 profile cannot enable writes even when those flags are set.
 
-The fork launcher uses a verified development snapshot, not an upstream npm
-release or a stable fork tag:
+The fork launcher pins a verified development snapshot. Use Node 22 or later
+with a current npm 11 or 12. npm 12 blocks Git dependencies by default.
+The [allow-git](https://docs.npmjs.com/cli/v12/using-npm/config/#allow-git)
+option below permits the direct Git reference for this command only.
 
 ```bash
-npx -y github:alsd4git/play-console-mcp#212269651ec14caff65ee6e0ac7360e8b0e16675 --help
+npx -y --allow-git=root github:alsd4git/play-console-mcp#8d3319c39215bbef9a9bafc6d700ca59b061df26 --help
 ```
 
 See the [fork release checklist](docs/RELEASING.md) for what remains before
