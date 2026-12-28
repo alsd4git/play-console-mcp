@@ -1,6 +1,7 @@
 {
   "name": "@orellbuehler/play-console-mcp",
   "version": "0.6.0",
+  "private": true,
   "description": "Model Context Protocol server for the Google Play Console: read and reply to user reviews, inspect and promote release tracks, and query crash/ANR vitals over the official Google Play Developer and Play Developer Reporting APIs.",
   "type": "module",
   "bin": {
@@ -45,14 +46,11 @@
   "license": "MIT",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/OrellBuehler/play-console-mcp.git"
+    "url": "git+https://github.com/alsd4git/play-console-mcp.git"
   },
-  "homepage": "https://github.com/OrellBuehler/play-console-mcp#readme",
+  "homepage": "https://github.com/alsd4git/play-console-mcp#readme",
   "bugs": {
-    "url": "https://github.com/OrellBuehler/play-console-mcp/issues"
-  },
-  "publishConfig": {
-    "access": "public"
+    "url": "https://github.com/alsd4git/play-console-mcp/issues"
   },
   "dependencies": {
     "@modelcontextprotocol/sdk": "^1.32.2",

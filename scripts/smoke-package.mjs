@@ -24,9 +24,14 @@ function npm(args, cwd = projectDirectory) {
 }
 
 try {
-  const [packed] = JSON.parse(
+  const result = JSON.parse(
     npm(["pack", "--ignore-scripts", "--json", "--pack-destination", temporaryDirectory]),
   );
+  // npm 12 keys the pack result by package name. Earlier versions return an array.
+  const packages = Object.values(result);
+  assert.equal(packages.length, 1);
+  const [packed] = packages;
+  assert.equal(packed.name, name);
   const paths = new Set(packed.files.map(({ path }) => path));
   for (const required of [
     "dist/index.js",
@@ -58,6 +63,7 @@ try {
     readFileSync(join(installationDirectory, "node_modules", name, "package.json"), "utf8"),
   );
   assert.equal(installed.name, name);
+  assert.equal(installed.private, true, "The fork must remain blocked from npm publication");
   assert.equal(installed.bin["play-console-mcp"], "dist/index.js");
 
   const help = npm(

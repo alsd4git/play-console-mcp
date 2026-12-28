@@ -1,8 +1,7 @@
 # play-console-mcp
 
-[![npm](https://img.shields.io/npm/v/@orellbuehler/play-console-mcp.svg)](https://www.npmjs.com/package/@orellbuehler/play-console-mcp)
-[![CI](https://github.com/OrellBuehler/play-console-mcp/actions/workflows/ci.yml/badge.svg)](https://github.com/OrellBuehler/play-console-mcp/actions/workflows/ci.yml)
-[![node](https://img.shields.io/node/v/@orellbuehler/play-console-mcp.svg)](https://nodejs.org)
+[![CI](https://github.com/alsd4git/play-console-mcp/actions/workflows/ci.yml/badge.svg)](https://github.com/alsd4git/play-console-mcp/actions/workflows/ci.yml)
+[![Node.js 22+](https://img.shields.io/badge/node-%3E%3D22-green)](https://nodejs.org)
 [![license: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](./LICENSE)
 
 MCP server for the **Google Play Console** that exposes the official
@@ -51,7 +50,9 @@ npx -y github:alsd4git/play-console-mcp#212269651ec14caff65ee6e0ac7360e8b0e16675
 See the [fork release checklist](docs/RELEASING.md) for what remains before
 switching to a stable fork tag.
 
-## Install
+## Upstream npm installation
+
+These registry examples use the original upstream package. For local OAuth and the Codex profile, use the [fork instructions](docs/OPENAI.md).
 
 ```bash
 claude mcp add play-console \
@@ -419,14 +420,10 @@ npx @modelcontextprotocol/inspector node dist/index.js
 
 ## CI / Releasing
 
-CI runs `format:check`, `lint`, `typecheck`, `test` and `build` on Node 22 and 24. Publishing happens
-on GitHub release via npm trusted publishing (OIDC, no tokens):
-
-```bash
-npm version minor
-git push --follow-tags
-gh release create "v$(node -p "require('./package.json').version")" --generate-notes
-```
+CI checks formatting, lint and types on Node 22. Node 22 and 24 run the tests and
+install the packed CLI in an isolated directory. The fork publishes source releases
+on GitHub only. See the [release checklist](docs/RELEASING.md) for tag validation
+and launcher updates.
 
 ## License
 
