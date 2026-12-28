@@ -1,44 +1,34 @@
-# Fork release checklist
+# GitHub releases for the TypeScript fork
 
-The current installation reference is development snapshot
-`212269651ec14caff65ee6e0ac7360e8b0e16675`. It contains the fork's local OAuth
-and read-only policy on top of upstream `v0.6.0`.
-The inherited `v0.3.0` tag is an earlier upstream release and must retain its existing target.
+The launcher currently pins development snapshot
+`212269651ec14caff65ee6e0ac7360e8b0e16675`. It includes local OAuth and the read-only
+profile on top of upstream `v0.6.0`. Preserve the inherited `v0.3.0` tag.
 
-## Prepare a candidate
+The upstream project [moved to Rust](https://github.com/OrellBuehler/play-console-mcp/pull/21).
+Review feature parity and the packaging model separately before migrating. Remote OAuth
+remains deferred under [#7](https://github.com/alsd4git/play-console-mcp/issues/7).
 
-1. Make sure [PR #8](https://github.com/alsd4git/play-console-mcp/pull/8) has
-   added the installed-package smoke test to the candidate before cutting a tag.
-2. Choose a distinct fork version and the exact candidate commit. The npm package currently
-   retains upstream's name, `@orellbuehler/play-console-mcp`; that is not a fork-owned namespace.
-3. Before publishing any GitHub Release, review `.github/workflows/publish.yml`.
-   It currently triggers on a published release or manual dispatch and attempts npm publication.
-   Decide and implement a fork-specific GitHub-only release workflow or an explicitly approved
-   owned npm namespace. Do not rely on missing registry credentials as a publication guard.
-4. Run `npm ci`, `npm run format:check`, `npm run lint`, `npm run typecheck`, `npm test`,
-   and `npm run test:package` on the exact candidate. Check the real GitHub Actions results.
-5. Inspect the package for `dist/cli.js`, `dist/play/oauth.js`, `dist/tool-policy.js`,
-   `.mcp.json`, and `.codex-plugin/plugin.json`. Verify OAuth subcommand help and the
-   read-only allowlist tests, rather than inferring compatibility from a version number.
-6. Document verified changes and validation limits. Remote OAuth remains
-   out of scope until the live handshake and packaged-profile decision in
-   [issue #7](https://github.com/alsd4git/play-console-mcp/issues/7).
+## Before requesting release approval
 
-## After explicit release authorization
+1. Choose a commit on `main` and an unused tag of the form `v<package version>-alsd.<N>`,
+   with a positive integer revision. This suffix distinguishes a fork build from upstream.
+2. Run `npm ci`, `npm run format:check`, `npm run lint`, `npm run typecheck`, `npm test`
+   and `npm run test:package`. Verify the Node 22 and 24 CI results for the same commit.
+3. Check that the packed CLI exposes local OAuth help and the read-only policy tests pass.
+   The package retains its historical name for compatibility. Keep `private: true` so npm
+   refuses publication. The registry namespace belongs to upstream.
 
-1. Create the approved tag at the reviewed candidate commit. Preserve all existing tags.
-2. Run the exact GitHub invocation with the new tag from a fresh npm cache, starting with
-   `--help` and `auth --help`. Real OAuth testing uses an authorized account separately.
-3. Update `.mcp.json`, `README.md`, and `docs/OPENAI.md` to the same verified tag, including
-   login/status/path/logout, service-account, and read-only/full profile examples.
-4. Replace the development-snapshot status only after the stable tag exists and validation
-   succeeds. Keep the unpinned GitHub form confined to an explicitly marked development section.
-5. Publish release assets/notes only through the agreed workflow and record the commit,
-   validation run URLs, and any remaining limitations.
+## After approval of the exact tag and commit
 
-## Pinning scope
+1. Push the annotated tag for the approved commit. The [CI workflow](../.github/workflows/ci.yml)
+   runs the checks again, verifies the version and ancestry, and creates a GitHub Release
+   with generated notes and GitHub's source archives. No npm credentials are needed.
+2. Verify the release and tag target. From a fresh temporary npm cache, run
+   `npx -y "github:alsd4git/play-console-mcp#$TAG" --help` and repeat with `auth --help`.
+   Confirm the CLI runs without needing a Google account for help.
+3. In a follow-up PR, pin the verified tag in `.mcp.json`, the README and
+   [OpenAI setup](OPENAI.md), including all authentication and profile examples.
+   Keep default-branch examples clearly labelled as development only.
 
-A Git ref selects source code. It does not by itself freeze the npm transitive dependency
-resolution used by a GitHub installation. The checked-in lockfile makes the repository's
-`npm ci` validation repeatable; stricter distribution reproducibility needs a separately
-designed artifact and dependency strategy.
+A Git ref pins the source. GitHub installations can resolve different transitive dependencies
+from the repository's locked `npm ci` environment.
