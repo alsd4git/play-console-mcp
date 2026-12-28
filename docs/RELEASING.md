@@ -1,7 +1,7 @@
 # GitHub releases for the TypeScript fork
 
 The launcher currently pins development snapshot
-`212269651ec14caff65ee6e0ac7360e8b0e16675`. It includes local OAuth and the read-only
+`8d3319c39215bbef9a9bafc6d700ca59b061df26`. It includes local OAuth and the read-only
 profile on top of upstream `v0.6.0`. Preserve the inherited `v0.3.0` tag.
 
 The upstream project [moved to Rust](https://github.com/OrellBuehler/play-console-mcp/pull/21).
@@ -24,9 +24,9 @@ remains deferred under [#7](https://github.com/alsd4git/play-console-mcp/issues/
    runs the checks again, verifies the version and ancestry, and creates a GitHub Release
    with generated notes and GitHub's source archives. No npm credentials are needed.
 2. Verify the release and tag target. From a fresh temporary npm cache, run
-   `npx -y "github:alsd4git/play-console-mcp#$TAG" --help` and repeat with `auth --help`.
+   `npx -y --allow-git=root "github:alsd4git/play-console-mcp#$TAG" --help` and repeat with `auth --help`.
    Confirm the CLI runs without needing a Google account for help.
-3. In a follow-up PR, pin the verified tag in `.mcp.json`, the README and
+3. In a follow-up PR, pin the verified tag in `.mcp.json`, `.env.example`, the README and
    [OpenAI setup](OPENAI.md), including all authentication and profile examples.
    Keep default-branch examples clearly labelled as development only.
 

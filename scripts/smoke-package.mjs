@@ -66,6 +66,17 @@ try {
   assert.equal(installed.private, true, "The fork must remain blocked from npm publication");
   assert.equal(installed.bin["play-console-mcp"], "dist/index.js");
 
+  const launcher = JSON.parse(
+    readFileSync(join(installationDirectory, "node_modules", name, ".mcp.json"), "utf8"),
+  ).mcpServers["play-console"];
+  assert.equal(launcher.command, "npx");
+  assert.deepEqual(launcher.args.slice(0, -1), ["-y", "--allow-git=root"]);
+  assert.match(
+    launcher.args.at(-1),
+    /^github:alsd4git\/play-console-mcp#(?:[a-f0-9]{40}|v\d+\.\d+\.\d+-alsd\.[1-9]\d*)$/,
+  );
+  assert.equal(launcher.env.GOOGLE_PLAY_PROFILE, "readonly");
+
   const help = npm(
     ["exec", "--offline", "--", "play-console-mcp", "--help"],
     installationDirectory,
